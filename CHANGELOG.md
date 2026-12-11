@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 - Avalonia: Updated to 12.2.1
-- WinUI: Updated AppSDK to 2.7.0
+- WinUI: Updated AppSDK to 2.7.2
 
 ## [8.0.0] - 2026-11-02
 
