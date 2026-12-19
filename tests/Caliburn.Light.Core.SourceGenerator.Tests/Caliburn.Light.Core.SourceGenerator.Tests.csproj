@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Caliburn.Light.Core.SourceGenerator.Tests</RootNamespace>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Caliburn.Light.Core\Caliburn.Light.Core.csproj" />
+    <ProjectReference Include="..\..\src\Caliburn.Light.Core.SourceGenerator\Caliburn.Light.Core.SourceGenerator.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\src\Caliburn.Light.Core.SourceGenerator\AnalyzerReleases.Unshipped.md"
+          Link="AnalyzerReleases.Unshipped.md"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

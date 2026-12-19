@@ -14,7 +14,28 @@ Caliburn.Light.Core provides the platform-agnostic foundation for MVVM applicati
 - **Event Aggregation**: Loosely-coupled communication via `IEventAggregator`
 - **Screen Management**: Lifecycle management with conductors and activation/deactivation
 - **Parent-aware composition**: Parent association through `IParentAware` and `ParentAware`
+- **Observable properties**: Source-generated properties backed by `BindableObject.SetProperty`
 - **Weak Events**: Memory-efficient event handling
+
+## Generated Properties
+
+The Core package includes an incremental source generator. Mark a private field in a `partial`
+class derived from `BindableObject` to generate a public property:
+
+```csharp
+using Caliburn.Light;
+
+public partial class PersonViewModel : BindableObject
+{
+    [ObservableProperty]
+    private string? _name;
+}
+```
+
+Generated setters use `SetProperty`, preserving equality checks and change notifications. Add
+`[NotifyPropertyChangedFor(nameof(FullName))]` to an annotated field to raise a dependent
+property's `PropertyChanged` notification after a successful update. The generator is bundled
+in this NuGet package; no additional package is needed.
 
 ## Documentation
 

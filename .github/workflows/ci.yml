@@ -20,6 +20,9 @@ jobs:
     - name: Test Core
       run: dotnet test --project tests/Caliburn.Light.Core.Tests
 
+    - name: Test Core source generator
+      run: dotnet test --project tests/Caliburn.Light.Core.SourceGenerator.Tests
+
     - name: Test Coroutines
       run: dotnet test --project tests/Caliburn.Light.Coroutines.Tests
 

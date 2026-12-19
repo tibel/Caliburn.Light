@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 - Core: Added deferred event arguments and async event invocation with multiple deferrals and handler-accessible cancellation
+- Core: Added an `ObservableProperty` source generator with dependent-property notifications, direct setters when no dependencies are configured, and diagnostics for invalid backing fields, inaccessible field types, unknown dependencies, unused dependency attributes, and inherited-member collisions; bundled in `Caliburn.Light.Core`
 
 ### Changed
 - Avalonia: Updated to 12.2.2
