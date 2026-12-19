@@ -15,6 +15,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      # Keep the generator on the Roslyn API baseline supported by the .NET 10 SDK.
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
     groups:
       avalonia:
         patterns:
