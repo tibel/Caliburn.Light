@@ -3,8 +3,9 @@ using System.Windows.Input;
 
 namespace Caliburn.Light.Gallery.WPF.SimpleMDI;
 
-public sealed class TabViewModel : Screen, IHaveDisplayName
+public sealed partial class TabViewModel : Screen, IHaveDisplayName
 {
+    [ObservableProperty]
     private string? _displayName;
 
     public TabViewModel()
@@ -15,12 +16,6 @@ public sealed class TabViewModel : Screen, IHaveDisplayName
     }
 
     public ICommand CloseCommand { get; }
-
-    public string? DisplayName
-    {
-        get { return _displayName; }
-        set { SetProperty(ref _displayName, value); }
-    }
 
     public override string? ToString()
     {
