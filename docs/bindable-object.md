@@ -36,6 +36,56 @@ public class PersonViewModel : BindableObject
 }
 ```
 
+## Generated Properties
+
+`Caliburn.Light.Core` includes a source generator for reducing this boilerplate. Mark a private,
+mutable instance field in a `partial` class derived from `BindableObject` (including `Screen`):
+
+```csharp
+using Caliburn.Light;
+
+public partial class PersonViewModel : BindableObject
+{
+    [ObservableProperty]
+    private string? _firstName;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FullName))]
+    private string? _lastName;
+
+    public string FullName => $"{FirstName} {LastName}";
+}
+```
+
+The generator creates public `FirstName` and `LastName` properties. It removes an optional
+leading underscore and capitalizes the first remaining character. Generated setters call
+`SetProperty`, so equality checks, `PropertyChanging`/`PropertyChanged` ordering, notification
+suspension, and virtual overrides are preserved. When `LastName` changes, `FullName` also gets a
+`PropertyChanged` notification; dependent properties do not receive `PropertyChanging`.
+
+The attributes and generator are included automatically when consuming the `Caliburn.Light.Core`
+NuGet package. No additional package is needed. Annotated fields must be private, mutable,
+non-volatile instance fields, and their containing class must be partial and derive from
+`BindableObject`. The field type must be at least as accessible as the generated property,
+including any generic type arguments. Otherwise, CLG009 reports an error and the property is
+not generated. Manual properties remain supported. Invalid declarations and property-name
+collisions are reported as compiler diagnostics. The generator also warns when a dependent
+property name cannot be found on the class, its base classes, its interfaces, or derived types
+in the same compilation; when
+`NotifyPropertyChangedFor` is used without `ObservableProperty`; or when a generated property
+hides an accessible inherited member. These warnings do not prevent property generation.
+
+The generator cannot see dependent properties supplied by another assembly or some other source
+generators. Suppress `CLG006` when the dependency is intentional but not visible to this generator:
+
+```csharp
+#pragma warning disable CLG006
+[ObservableProperty]
+[NotifyPropertyChangedFor("FullName")]
+private string? _name;
+#pragma warning restore CLG006
+```
+
 ## Key Methods
 
 ### SetProperty

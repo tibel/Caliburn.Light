@@ -10,6 +10,11 @@
     <StackPanel>
         <TextBox Text="{Binding Message, Mode=TwoWay}" />
 
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Message length: " />
+            <TextBlock Text="{Binding MessageLength}" />
+        </StackPanel>
+
         <Button Content="Publish"
                 Command="{Binding PublishCommand, Mode=OneTime}" />
     </StackPanel>

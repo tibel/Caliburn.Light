@@ -11,5 +11,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Caliburn.Light.Core\Caliburn.Light.Core.csproj" />
+    <ProjectReference Include="..\..\src\Caliburn.Light.Core.SourceGenerator\Caliburn.Light.Core.SourceGenerator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>
