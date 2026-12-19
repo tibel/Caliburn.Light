@@ -2,10 +2,15 @@ using System.Windows.Input;
 
 namespace Caliburn.Light.Gallery.WPF.PubSub;
 
-public sealed class PublisherViewModel : BindableObject
+public sealed partial class PublisherViewModel : BindableObject
 {
     private readonly IEventAggregator _eventAggregator;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MessageLength))]
     private string? _message;
+
+    public int MessageLength => Message?.Length ?? 0;
 
     public PublisherViewModel(IEventAggregator eventAggregator)
     {
@@ -16,12 +21,6 @@ public sealed class PublisherViewModel : BindableObject
             .OnCanExecute(() => !string.IsNullOrEmpty(Message))
             .Observe(this, nameof(Message))
             .Build();
-    }
-
-    public string? Message
-    {
-        get { return _message; }
-        set { SetProperty(ref _message, value); }
     }
 
     public ICommand PublishCommand { get; }

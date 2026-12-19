@@ -14,9 +14,13 @@ public sealed partial class ValidationViewModel : ViewAware, IHaveDisplayName, I
 {
     private readonly IWindowManager _windowManager;
 
+    [ObservableProperty]
     private string _name;
+    [ObservableProperty]
     private string _address;
+    [ObservableProperty]
     private string _contact;
+    [ObservableProperty]
     private string _website;
 
     public ValidationViewModel(IWindowManager windowManager)
@@ -41,30 +45,6 @@ public sealed partial class ValidationViewModel : ViewAware, IHaveDisplayName, I
     }
 
     public string? DisplayName => "Validation";
-
-    public string Name
-    {
-        get => _name;
-        set => SetProperty(ref _name, value);
-    }
-
-    public string Address
-    {
-        get => _address;
-        set => SetProperty(ref _address, value);
-    }
-
-    public string Website
-    {
-        get => _website;
-        set => SetProperty(ref _website, value);
-    }
-
-    public string Contact
-    {
-        get => _contact;
-        set => SetProperty(ref _contact, value);
-    }
 
     public ICommand SaveCommand { get; }
 
