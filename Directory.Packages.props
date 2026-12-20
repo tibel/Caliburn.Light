@@ -12,6 +12,6 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.1" />
     <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
-    <PackageVersion Include="TUnit" Version="1.95.0" />
+    <PackageVersion Include="TUnit" Version="1.95.8" />
   </ItemGroup>
 </Project>
