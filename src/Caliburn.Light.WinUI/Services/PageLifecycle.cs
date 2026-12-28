@@ -11,7 +11,8 @@ namespace Caliburn.Light.WinUI;
 public sealed class PageLifecycle : IDisposable
 {
     private readonly IViewModelLocator _viewModelLocator;
-    private bool _actuallyNavigating;
+    private bool _isCloseGuardPending;
+    private bool _isReplayingNavigation;
     private Page? _previousPage;
 
     /// <summary>
@@ -43,6 +44,7 @@ public sealed class PageLifecycle : IDisposable
         NavigationService.Navigated -= OnNavigated;
         NavigationService.NavigationStopped -= OnNavigationStopped;
         NavigationService.NavigationFailed -= OnNavigationFailed;
+        _isCloseGuardPending = false;
     }
 
     /// <summary>
@@ -64,10 +66,15 @@ public sealed class PageLifecycle : IDisposable
         if (parent.Content is not Page page)
             return;
 
-        if (_actuallyNavigating)
+        if (_isReplayingNavigation)
         {
-            _actuallyNavigating = false;
             _previousPage = page;
+            return;
+        }
+
+        if (_isCloseGuardPending)
+        {
+            e.Cancel = true;
             return;
         }
 
@@ -132,36 +139,42 @@ public sealed class PageLifecycle : IDisposable
 
         var task = guard.CanCloseAsync();
         if (task.IsCompleted)
-            return task.Result;
+            return task.GetAwaiter().GetResult();
 
-        CloseViewAsync(task, e);
+        e.Cancel = true;
+        _isCloseGuardPending = true;
+        CompleteNavigationAsync(task, e).Observe();
         return false;
     }
 
-    private async void CloseViewAsync(Task<bool> task, NavigatingCancelEventArgs e)
+    private async Task CompleteNavigationAsync(Task<bool> task, NavigatingCancelEventArgs e)
     {
-        var canClose = await task.ConfigureAwait(true);
-        if (!canClose)
-            return;
-
-        _actuallyNavigating = true;
-
-        switch (e.NavigationMode)
+        try
         {
-            case NavigationMode.New:
-                NavigationService.Navigate(e.SourcePageType, e.Parameter, e.NavigationTransitionInfo);
-                break;
-            case NavigationMode.Back:
-                NavigationService.GoBack();
-                break;
-            case NavigationMode.Forward:
-                NavigationService.GoForward();
-                break;
-            case NavigationMode.Refresh:
-                NavigationService.Navigate(e.SourcePageType, e.Parameter, e.NavigationTransitionInfo);
-                break;
-        }
+            if (!await task.ConfigureAwait(true) || !_isCloseGuardPending)
+                return;
 
-        _actuallyNavigating = false;
+            _isReplayingNavigation = true;
+            switch (e.NavigationMode)
+            {
+                case NavigationMode.New:
+                    NavigationService.Navigate(e.SourcePageType, e.Parameter, e.NavigationTransitionInfo);
+                    break;
+                case NavigationMode.Back:
+                    NavigationService.GoBack();
+                    break;
+                case NavigationMode.Forward:
+                    NavigationService.GoForward();
+                    break;
+                case NavigationMode.Refresh:
+                    NavigationService.Navigate(e.SourcePageType, e.Parameter, e.NavigationTransitionInfo);
+                    break;
+            }
+        }
+        finally
+        {
+            _isReplayingNavigation = false;
+            _isCloseGuardPending = false;
+        }
     }
 }

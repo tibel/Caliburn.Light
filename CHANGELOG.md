@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 - Core: Pack the observable-property source generator from project-reference build output instead of a fixed artifact path
+- WPF and WinUI: Cancel page navigation requests made while an asynchronous close-guard check is pending
 
 ## [8.0.0] - 2026-11-02
 

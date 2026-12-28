@@ -23,6 +23,23 @@ public class CloseGuardPage : Page
 
 public class EmptyPage : Page { }
 
+public class DeferredCloseGuardPage : Page
+{
+    public DeferredCloseGuardPage() { DataContext = new DeferredCloseGuardScreen(); }
+}
+
+public sealed class DeferredCloseGuardScreen : Screen
+{
+    public TaskCompletionSource<bool> CloseDecision { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public int CloseCheckCount { get; private set; }
+
+    public override Task<bool> CanCloseAsync()
+    {
+        CloseCheckCount++;
+        return CloseDecision.Task;
+    }
+}
+
 [TestExecutor<WinUITestExecutor>]
 public class PageLifecycleTests
 {
@@ -206,6 +223,45 @@ public class PageLifecycleTests
         var secondScreen = (TestScreen)((Page)frame.Content).DataContext;
         await Assert.That(secondScreen.IsActive).IsTrue();
         window.Close();
+    }
+
+    [Test]
+    public async Task Navigate_WhileCloseGuardPending_FirstRequestWins()
+    {
+        var (frame, window) = await CreateNavigationFrame();
+        using var lifecycle = new PageLifecycle(frame, null, new StubLocator());
+
+        frame.Navigate(typeof(DeferredCloseGuardPage));
+        var guardedPage = (Page)frame.Content;
+        var guard = (DeferredCloseGuardScreen)guardedPage.DataContext;
+
+        frame.Navigate(typeof(ScreenPage));
+        frame.Navigate(typeof(AltScreenPage));
+
+        var navigatedToFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnNavigated(object sender, NavigationEventArgs e)
+        {
+            if (e.Content is ScreenPage)
+            {
+                frame.Navigated -= OnNavigated;
+                navigatedToFirst.TrySetResult();
+            }
+        }
+
+        frame.Navigated += OnNavigated;
+        await Assert.That(frame.Content).IsSameReferenceAs(guardedPage);
+        guard.CloseDecision.SetResult(true);
+        try
+        {
+            await navigatedToFirst.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await Assert.That(frame.Content is ScreenPage).IsTrue();
+            await Assert.That(guard.CloseCheckCount).IsEqualTo(1);
+        }
+        finally
+        {
+            frame.Navigated -= OnNavigated;
+            window.Close();
+        }
     }
 
     private sealed class StubLocator : IViewModelLocator

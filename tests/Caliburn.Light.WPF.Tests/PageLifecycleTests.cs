@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Navigation;
 using System.Windows.Threading;
 using TUnit.Core.Executors;
 
@@ -202,10 +203,66 @@ public class PageLifecycleTests
         await Assert.That(guard.IsActive).IsFalse();
     }
 
+    [Test]
+    public async Task Navigate_WhileCloseGuardPending_FirstRequestWins()
+    {
+        var frame = new Frame();
+        var locator = new StubLocator();
+        using var lifecycle = new PageLifecycle(frame.NavigationService, null, locator);
+
+        var guard = new DeferredCloseGuardScreen();
+        var guardedPage = new Page { DataContext = guard };
+        frame.Navigate(guardedPage);
+        await Dispatcher.Yield(DispatcherPriority.Background);
+
+        var firstRequest = new Page();
+        frame.Navigate(firstRequest);
+        var latestRequest = new Page();
+        frame.Navigate(latestRequest);
+
+        var navigatedToFirst = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnNavigated(object sender, NavigationEventArgs e)
+        {
+            if (ReferenceEquals(e.Content, firstRequest))
+            {
+                frame.NavigationService.Navigated -= OnNavigated;
+                navigatedToFirst.TrySetResult();
+            }
+        }
+
+        frame.NavigationService.Navigated += OnNavigated;
+        try
+        {
+            await Assert.That(ReferenceEquals(frame.Content, guardedPage)).IsTrue();
+            guard.CloseDecision.SetResult(true);
+            await navigatedToFirst.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+            await Assert.That(ReferenceEquals(frame.Content, firstRequest)).IsTrue();
+            await Assert.That(ReferenceEquals(frame.Content, latestRequest)).IsFalse();
+            await Assert.That(guard.CloseCheckCount).IsEqualTo(1);
+        }
+        finally
+        {
+            frame.NavigationService.Navigated -= OnNavigated;
+        }
+    }
+
     private sealed class StubLocator : IViewModelLocator
     {
         public object? ViewModelForView { get; set; }
         public UIElement LocateForModel(object model, string? context) => new TextBlock();
         public object? LocateForView(UIElement view) => ViewModelForView;
+    }
+
+    private sealed class DeferredCloseGuardScreen : Screen
+    {
+        public TaskCompletionSource<bool> CloseDecision { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public int CloseCheckCount { get; private set; }
+
+        public override Task<bool> CanCloseAsync()
+        {
+            CloseCheckCount++;
+            return CloseDecision.Task;
+        }
     }
 }
