@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Avalonia: Updated to 12.2.2
 - WinUI: Updated AppSDK to 2.7.2
 
+### Fixed
+- Core: Pack the observable-property source generator from project-reference build output instead of a fixed artifact path
+
 ## [8.0.0] - 2026-11-02
 
 ### Added

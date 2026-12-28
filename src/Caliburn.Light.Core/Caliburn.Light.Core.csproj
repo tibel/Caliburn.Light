@@ -6,6 +6,7 @@
     <Description>The magic-free Caliburn.Light, a powerful framework designed for building applications across current XAML platforms.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible>true</IsAotCompatible>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddSourceGeneratorAnalyzerToPackage</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,9 +21,16 @@
     <ProjectReference Include="..\Caliburn.Light.Core.SourceGenerator\Caliburn.Light.Core.SourceGenerator.csproj"
                       OutputItemType="Analyzer"
                       ReferenceOutputAssembly="false" />
-    <None Include="$(MSBuildThisFileDirectory)..\..\bin\platform\Caliburn.Light.Core.SourceGenerator\$(Configuration)\netstandard2.0\Caliburn.Light.Core.SourceGenerator.dll"
-          Pack="True"
-          PackagePath="analyzers/dotnet/roslyn5.0/cs"
-          Visible="False" />
   </ItemGroup>
+
+  <Target Name="AddSourceGeneratorAnalyzerToPackage"
+          DependsOnTargets="ResolveProjectReferences"
+          Returns="@(TfmSpecificPackageFile)">
+    <ItemGroup>
+      <_SourceGeneratorAnalyzer Include="@(Analyzer)"
+                                Condition="'%(Filename)%(Extension)' == 'Caliburn.Light.Core.SourceGenerator.dll'" />
+      <TfmSpecificPackageFile Include="@(_SourceGeneratorAnalyzer)"
+                              PackagePath="analyzers/dotnet/roslyn5.0/cs" />
+    </ItemGroup>
+  </Target>
 </Project>
