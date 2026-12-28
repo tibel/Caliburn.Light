@@ -22,7 +22,7 @@
                       ReferenceOutputAssembly="false" />
     <None Include="$(MSBuildThisFileDirectory)..\..\bin\platform\Caliburn.Light.Core.SourceGenerator\$(Configuration)\netstandard2.0\Caliburn.Light.Core.SourceGenerator.dll"
           Pack="True"
-          PackagePath="analyzers/dotnet/cs"
+          PackagePath="analyzers/dotnet/roslyn5.0/cs"
           Visible="False" />
   </ItemGroup>
 </Project>
