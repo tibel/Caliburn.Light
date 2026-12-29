@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -190,7 +191,7 @@ public static class View
 
         if (DesignMode.DesignModeEnabled)
         {
-            var placeholder = new TextBlock { Text = string.Format("View for {0}", model.GetType()) };
+            var placeholder = new TextBlock { Text = string.Format(CultureInfo.InvariantCulture, "View for {0}", model.GetType()) };
             SetContent(parentElement, placeholder);
             return;
         }

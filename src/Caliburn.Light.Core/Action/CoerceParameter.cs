@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 namespace Caliburn.Light;
 
@@ -24,6 +25,6 @@ public static class CoerceParameter<TParameter>
         if (parameter is TParameter typedParameter)
             return typedParameter;
 
-        return (TParameter?)Convert.ChangeType(parameter, typeof(TParameter));
+        return (TParameter?)Convert.ChangeType(parameter, typeof(TParameter), CultureInfo.CurrentCulture);
     }
 }

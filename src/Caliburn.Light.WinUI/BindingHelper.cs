@@ -20,7 +20,7 @@ public static class BindingHelper
     }
 
     /// <summary>
-    /// Creates and associates a new <see cref="T:System.Windows.Data.BindingExpressionBase"/> with the specified binding target property.
+    /// Associates a Binding with a target property on a target object.
     /// </summary>
     /// <param name="target">The target to set the binding to.</param>
     /// <param name="property">The property on the target to bind.</param>

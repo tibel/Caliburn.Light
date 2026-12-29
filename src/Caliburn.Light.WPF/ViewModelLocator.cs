@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -50,7 +51,7 @@ public sealed class ViewModelLocator : IViewModelLocator
         if (viewType is null)
         {
             Trace.TraceError("Cannot find view for {0}.", modelType);
-            return new TextBlock { Text = string.Format("Cannot find view for {0}.", modelType) };
+            return new TextBlock { Text = string.Format(CultureInfo.InvariantCulture, "Cannot find view for {0}.", modelType) };
         }
 
 #pragma warning disable IL2072 // ViewModelTypeConfiguration.AddMapping<TView, TViewModel> requires that TView has a public parameterless constructor.

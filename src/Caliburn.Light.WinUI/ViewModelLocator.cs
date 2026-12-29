@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Caliburn.Light.WinUI;
 
@@ -49,7 +50,7 @@ public sealed class ViewModelLocator : IViewModelLocator
         if (viewType is null)
         {
             Trace.TraceError("Cannot find view for {0}.", modelType);
-            return new TextBlock { Text = string.Format("Cannot find view for {0}.", modelType) };
+            return new TextBlock { Text = string.Format(CultureInfo.InvariantCulture, "Cannot find view for {0}.", modelType) };
         }
 
 #pragma warning disable IL2072 // ViewModelTypeConfiguration.AddMapping<TView, TViewModel> requires that TView has a public parameterless constructor.

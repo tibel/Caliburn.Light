@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using System;
+using System.Globalization;
 
 namespace Caliburn.Light.Avalonia;
 
@@ -200,7 +201,7 @@ public static class View
 
         if (Design.IsDesignMode)
         {
-            var placeholder = new TextBlock { Text = string.Format("View for {0}", model.GetType()) };
+            var placeholder = new TextBlock { Text = string.Format(CultureInfo.InvariantCulture, "View for {0}", model.GetType()) };
             SetContent(parentElement, placeholder);
             return;
         }
